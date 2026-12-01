@@ -28,6 +28,18 @@ server("lua_ls", {
     settings = { Lua = { workspace = { checkThirdParty = false } } },
 })
 
+server("asm_lsp", {
+    handlers = {
+        -- Sent on every start without a project config; the defaults already
+        -- follow the host architecture.
+        ["window/showMessage"] = function(err, result, ctx)
+            if not result.message:find("No .asm-lsp.toml", 1, true) then
+                return vim.lsp.handlers["window/showMessage"](err, result, ctx)
+            end
+        end,
+    },
+})
+
 server("jsonls", require("config.lsp.settings.jsonls"))
 
 server("jdtls", require("config.lsp.settings.jdtls"))

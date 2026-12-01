@@ -702,6 +702,22 @@ local function teardown(src_buf)
     end
 end
 
+-- vim.lsp.enable skips scratch buffers, so the view starts asm-lsp itself for
+-- instruction hover and label navigation.
+local function start_asm_lsp(asm_buf, src_buf)
+    local config = vim.lsp.config.asm_lsp
+    if not config or vim.fn.executable(config.cmd[1]) == 0 then
+        return
+    end
+    local src_path = vim.api.nvim_buf_get_name(src_buf)
+    vim.lsp.start(
+        vim.tbl_extend("force", config, {
+            root_dir = vim.fs.root(src_path, config.root_markers) or vim.fs.dirname(src_path),
+        }),
+        { bufnr = asm_buf }
+    )
+end
+
 local function create_state(src_buf)
     local asm_buf = vim.api.nvim_create_buf(false, true)
     vim.bo[asm_buf].bufhidden = "wipe"
@@ -711,6 +727,7 @@ local function create_state(src_buf)
         asm_buf,
         ("asm://%d/%s"):format(src_buf, vim.fs.basename(vim.api.nvim_buf_get_name(src_buf)))
     )
+    start_asm_lsp(asm_buf, src_buf)
 
     ---@type asm.State
     local state = { src_buf = src_buf, asm_buf = asm_buf, extra = {}, asm_to_src = {}, src_to_asm = {} }
