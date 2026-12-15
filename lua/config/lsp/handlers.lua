@@ -66,7 +66,7 @@ local function hover_or_hover_at_definition()
                     local uri = location.targetUri or location.uri
                     local position = (location.targetSelectionRange or location.range).start
                     -- The server only answers a hover in a document it has open.
-                    local target = vim.uri_to_bufnr(uri)
+                    local target = vim.uri.to_buf(uri)
                     vim.fn.bufload(target)
                     vim.lsp.buf_attach_client(target, client_id)
 
@@ -76,7 +76,7 @@ local function hover_or_hover_at_definition()
                         if vim.tbl_isempty(lines) then
                             return vim.notify("No information available")
                         end
-                        local where = ("%s:%d"):format(vim.fs.basename(vim.uri_to_fname(uri)), position.line + 1)
+                        local where = ("%s:%d"):format(vim.fs.basename(vim.uri.to_fname(uri)), position.line + 1)
                         if #locations > 1 then
                             where = ("%s (first of %d definitions)"):format(where, #locations)
                         end
