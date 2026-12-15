@@ -1,6 +1,10 @@
 local configFunctions = require("config.lsp.handlers")
 
+-- An LLVM toolchain installed under /opt takes precedence over clangd on PATH.
+local opt_clangd = vim.fn.glob("/opt/*/llvm-latest/bin/clangd", false, true)[1]
+
 return {
+    cmd = opt_clangd and { opt_clangd } or nil,
     on_attach = function(client, bufnr)
         configFunctions.on_attach(client, bufnr)
         local map = function(mode, keys, cmd, desc)
